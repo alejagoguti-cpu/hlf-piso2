@@ -36,14 +36,14 @@
   "short": "Portal 3",
   "interior": true,
   "pos": [
-   15.4,
+   15.9,
    1.55,
-   -8.6
+   -8.85
   ],
   "target": [
-   12.595,
+   13.095,
    1.4,
-   -11.258
+   -11.508
   ],
   "revit": "HLF P2 - PASILLO PERSP 3 PORTAL 3"
  },
@@ -52,12 +52,12 @@
   "short": "Ventana-entrada",
   "interior": true,
   "pos": [
-   8.7,
+   8.95,
    1.55,
    -3.6
   ],
   "target": [
-   11.212,
+   11.462,
    1.4,
    -6.713
   ],
@@ -68,14 +68,14 @@
   "short": "Entrada-ventana",
   "interior": true,
   "pos": [
-   13,
+   11.2,
    1.55,
-   -8.7
+   -6.4
   ],
   "target": [
-   10.447,
+   8.95,
    1.4,
-   -5.625
+   -3.6
   ],
   "revit": "HLF P2 - 220 PERSP 2 ENTRADA-VENTANA"
  },
@@ -116,14 +116,14 @@
   "short": "Puerta Emergencia Senc",
   "interior": true,
   "pos": [
-   14.86,
+   14.61,
    1.55,
-   -9.088
+   -9.84
   ],
   "target": [
-   13.755,
+   13.505,
    1.4,
-   -12.915
+   -13.667
   ],
   "revit": "HLF P2 - PUERTA EMERGENCIA SENCILLA 219"
  },

@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const $ = (id) => document.getElementById(id);
 // Piso 2 HLF (Revit HLF_P2-P6): solo interior (?todo muestra también patio, terraza y entorno del hotel)
@@ -361,6 +362,51 @@ model.traverse((o) => {
   originals.set(o, { material: o.material, uv: o.geometry.attributes.uv ? o.geometry.attributes.uv.clone() : null });
   pickables.push(o);
 });
+
+// ---------- ESPEJOS REALES (material Revit "Mirror"): reflexión plana en tiempo real, uno por elemento ----------
+{
+  const espejos = []; model.traverse((o) => { if (o.isMesh && /^mirror$/i.test(o.material.name || '')) espejos.push(o); });
+  let nEsp = 0;
+  for (const o of espejos) {
+    const g = o.geometry, pa = g.attributes.position, ea = g.attributes._element_id, ix = g.index;
+    if (!ea) continue;
+    const tri = (t) => (ix ? [ix.getX(t * 3), ix.getX(t * 3 + 1), ix.getX(t * 3 + 2)] : [t * 3, t * 3 + 1, t * 3 + 2]);
+    const nT = (ix ? ix.count : pa.count) / 3; const grupos = new Map();
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3();
+    for (let t = 0; t < nT; t++) {
+      const [a, b, c] = tri(t); const e = ea.getX(a); let G = grupos.get(e); if (!G) grupos.set(e, (G = { pts: [], n: new THREE.Vector3(), best: 0 }));
+      A.fromBufferAttribute(pa, a); B.fromBufferAttribute(pa, b); C.fromBufferAttribute(pa, c); G.pts.push(A.clone(), B.clone(), C.clone());
+      N.subVectors(B, A).cross(C.clone().sub(A)); const ar = N.length(); if (ar > G.best) { G.best = ar; G.bi = G.pts.length - 3; }
+    }
+    o.updateMatrixWorld(true);
+    for (const [, G] of grupos) {
+      G.pts.forEach((p) => p.applyMatrix4(o.matrixWorld)); { const p = G.pts; const i = G.bi; G.n.subVectors(p[i + 1], p[i]).cross(p[i + 2].clone().sub(p[i])).normalize(); }
+      const n = G.n; if (Math.abs(n.y) > 0.5) continue; n.y = 0; n.normalize();
+      const u = new THREE.Vector3(0, 1, 0).cross(n).normalize();
+      let u0 = 1e9, u1 = -1e9, y0 = 1e9, y1 = -1e9, d = 0; const c0 = G.pts[0];
+      for (const p of G.pts) { const du = p.dot(u); u0 = Math.min(u0, du); u1 = Math.max(u1, du); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); d = Math.max(d, p.dot(n)); }
+      const w = u1 - u0, h = y1 - y0; if (w < 0.05 || h < 0.05) continue;
+      let dmin = 1e9; for (const p of G.pts) dmin = Math.min(dmin, p.dot(n));
+      for (const [sgn, dd] of [[1, d], [-1, dmin]]) { // ambas caras del vidrio (la trasera queda dentro del muro)
+        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 768, textureHeight: Math.round(768 * h / w), color: 0xc9c9c4, clipBias: 0.003 });
+        const nn = n.clone().multiplyScalar(sgn);
+        const cen = u.clone().multiplyScalar((u0 + u1) / 2).add(n.clone().multiplyScalar(dd + sgn * 0.002)); cen.y = (y0 + y1) / 2;
+        r.position.copy(cen); r.lookAt(r.position.clone().add(nn)); r.userData.espejo = true;
+        scene.add(r); nEsp++;
+      }
+    }
+    o.visible = false;
+  }
+  console.log('Espejos reales:', nEsp / 2);
+}
+const espejosR = []; scene.traverse((o) => { if (o.userData.espejo) espejosR.push(o); });
+let espejoT = 0;
+function updateEspejos() { // solo los 4 espejos más cercanos (< 7 m) se renderizan: cada uno vuelve a dibujar la escena
+  if (performance.now() - espejoT < 250) return; espejoT = performance.now();
+  const c = camera.position; espejosR.forEach((r) => (r.userData.d = r.position.distanceTo(c)));
+  const orden = espejosR.slice().sort((a, b) => a.userData.d - b.userData.d);
+  orden.forEach((r, i) => (r.visible = i < 8 && r.userData.d < 7));
+}
 
 // Entorno real: el salón está en la planta baja del ala oeste del Hotel La Fontana, abierto al patio interior.
 // Modelo del hotel en ENU (m) del visor HLF (fachadas, cubiertas con foto aérea, plazoleta) llevado al marco del salón.
@@ -1130,7 +1176,7 @@ views.forEach((v, k) => {
 $('prev').onclick = () => { setMode('tour'); go(cur - 1); };
 $('next').onclick = () => { setMode('tour'); go(cur + 1); };
 const qs = new URLSearchParams(location.search);
-if (qs.has("debug")) window.__dbg = { scene, camera, THREE };
+if (qs.has("debug")) window.__dbg = { scene, camera, THREE, bloom, composer, renderer };
 go(Math.max(0, (+qs.get('v') || 1) - 1), true);
 if (qs.has('noche')) setNight(true);
 window.LUZ = LUZ; window.setEnvP2 = () => setEnv(isInterior);
@@ -1496,7 +1542,7 @@ renderer.setAnimationLoop(() => {
   windU.value += dt; if (window.genteTick) window.genteTick(dt);
   const useComposer = true; // siempre con etalonaje (filtros tipo render de arquitectura)
   if (useComposer) {
-    composer.render();
+    updateEspejos(); composer.render();
   } else {
     renderer.render(scene, camera);
   }

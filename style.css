@@ -836,3 +836,4 @@ button.on {
     height: 34px;
   }
 }
+[hidden] { display: none !important; }
