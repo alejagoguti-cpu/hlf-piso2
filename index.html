@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#001428">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>HLF · Piso 2</title>
+<meta name="description" content="Recorrido 3D del Piso 2 del Hotel La Fontana (habitaciones 214–225 y pasillo) desde el modelo Revit, con configurador de materiales.">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.4/build/index.js"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="logos"><img src="brand/baco-studio-blanco.webp" alt="BACO Studio" fetchpriority="high"><i></i><img src="brand/estelar.webp" alt="Estelar" fetchpriority="high"></div>
+      <p class="brand">Hotel La Fontana · Bogotá</p>
+      <h1>Piso 2 <span>·</span> Habitaciones</h1>
+      <div class="bar"><i id="loadbar"></i></div>
+      <p id="loadtxt">Cargando modelo…</p>
+    </div>
+  </div>
+
+  <header id="top">
+    <div class="title">
+      <div class="logos sm"><img src="brand/baco-studio-blanco.webp" alt="BACO Studio"><i></i><img src="brand/estelar.webp" alt="Estelar"></div>
+      <p class="brand">Hotel La Fontana</p>
+      <h2 id="spaceName">Piso 2 · Habitaciones</h2>
+    </div>
+    <div class="modes">
+      <div class="seg" role="group" aria-label="Hora">
+        <button id="dayBtn" class="on">☀ Día</button>
+        <button id="nightBtn">☾ Noche</button>
+      </div>
+      <button id="modeTour" class="on" title="Recorrido guiado">Recorrido</button>
+      <button id="modeWalk" title="Caminar libre">Caminar</button>
+      <button id="modeDeco" class="on" hidden title="Prender / apagar comida, objetos y personas">Ambientación</button>
+      <button id="modeEdit" title="Clic en una superficie para cambiar su material">Materiales</button>
+      <button id="openGallery" hidden title="Renders">Renders</button>
+      <button id="btnFullscreen" class="icon-btn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <nav id="tour">
+    <button id="prev" aria-label="Anterior">&#8592;</button>
+    <div id="dots"></div>
+    <button id="next" aria-label="Siguiente">&#8594;</button>
+  </nav>
+
+  <div id="walkHelp">Clic en el <b>círculo</b> del piso para caminar · Arrastra para mirar · Clic en una superficie para cambiar su material</div>
+  <div id="ring" aria-hidden="true"></div>
+
+  <div id="joystickZone" hidden aria-hidden="true">
+    <div id="joystickBase">
+      <div id="joystickThumb"></div>
+    </div>
+  </div>
+
+  <aside id="panel" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Material seleccionado</p>
+        <h3 id="matName">—</h3>
+        <p id="matInfo" class="muted"></p>
+      </div>
+      <button id="closePanel" aria-label="Cerrar">&times;</button>
+    </div>
+    <label class="check"><input type="checkbox" id="onlyThis"> Solo este objeto</label>
+    <p class="eyebrow">Biblioteca PBR</p>
+    <div id="library"></div>
+    <div class="sliders">
+      <label>Color <input type="color" id="tint" value="#ffffff"></label>
+      <label>Rugosidad <input type="range" id="rough" min="0" max="1" step="0.01"></label>
+      <label>Metálico <input type="range" id="metal" min="0" max="1" step="0.01"></label>
+      <label>Escala textura (m) <input type="range" id="tile" min="0.1" max="4" step="0.05" value="1"></label>
+    </div>
+    <div class="row">
+      <button id="resetMat">Restaurar original</button>
+      <button id="resetAll">Restaurar todo</button>
+    </div>
+  </aside>
+
+  <div id="gallery" hidden>
+    <button id="closeGallery" aria-label="Cerrar">&times;</button>
+    <div id="galleryGrid"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

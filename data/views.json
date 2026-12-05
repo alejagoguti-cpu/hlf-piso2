@@ -1,0 +1,146 @@
+[
+ {
+  "name": "Pasillo · Portal 1",
+  "short": "Portal 1",
+  "interior": true,
+  "pos": [
+   -23.3,
+   1.55,
+   -16.75
+  ],
+  "target": [
+   -19.595,
+   1.4,
+   -15.495
+  ],
+  "revit": "HLF P2 - PASILLO PERSP 1 PORTAL 1"
+ },
+ {
+  "name": "Pasillo · Portal 5",
+  "short": "Portal 5",
+  "interior": true,
+  "pos": [
+   -16.2,
+   1.55,
+   -16.75
+  ],
+  "target": [
+   -12.513,
+   1.4,
+   -15.46
+  ],
+  "revit": "HLF P2 - PASILLO PERSP 2 PORTAL 5"
+ },
+ {
+  "name": "Pasillo · Portal 3",
+  "short": "Portal 3",
+  "interior": true,
+  "pos": [
+   15.4,
+   1.55,
+   -8.6
+  ],
+  "target": [
+   12.595,
+   1.4,
+   -11.258
+  ],
+  "revit": "HLF P2 - PASILLO PERSP 3 PORTAL 3"
+ },
+ {
+  "name": "Hab. 220 · Ventana-entrada",
+  "short": "Ventana-entrada",
+  "interior": true,
+  "pos": [
+   8.7,
+   1.55,
+   -3.6
+  ],
+  "target": [
+   11.212,
+   1.4,
+   -6.713
+  ],
+  "revit": "HLF P2 - 220 PERSP 1 VENTANA-ENTRADA"
+ },
+ {
+  "name": "Hab. 220 · Entrada-ventana",
+  "short": "Entrada-ventana",
+  "interior": true,
+  "pos": [
+   13,
+   1.55,
+   -8.7
+  ],
+  "target": [
+   10.447,
+   1.4,
+   -5.625
+  ],
+  "revit": "HLF P2 - 220 PERSP 2 ENTRADA-VENTANA"
+ },
+ {
+  "name": "Hab. 220 · Tv-cabecero",
+  "short": "Tv-cabecero",
+  "interior": true,
+  "pos": [
+   10.9,
+   1.55,
+   -6.5
+  ],
+  "target": [
+   13.547,
+   1.4,
+   -3.559
+  ],
+  "revit": "HLF P2 - 220 PERSP 3 TV-CABECERO"
+ },
+ {
+  "name": "Hab. 220 · Cabecero-tv",
+  "short": "Cabecero-tv",
+  "interior": true,
+  "pos": [
+   12.1,
+   1.55,
+   -5
+  ],
+  "target": [
+   9.361,
+   1.4,
+   -7.883
+  ],
+  "revit": "HLF P2 - 220 PERSP 4 CABECERO-TV"
+ },
+ {
+  "name": "Puerta Emergencia Sencilla 219",
+  "short": "Puerta Emergencia Senc",
+  "interior": true,
+  "pos": [
+   14.86,
+   1.55,
+   -9.088
+  ],
+  "target": [
+   13.755,
+   1.4,
+   -12.915
+  ],
+  "revit": "HLF P2 - PUERTA EMERGENCIA SENCILLA 219"
+ },
+ {
+  "name": "Puerta Emergencia Doble",
+  "short": "Puerta Emergencia Dobl",
+  "interior": true,
+  "pos": [
+   16.062,
+   1.55,
+   -1.663
+  ],
+  "target": [
+   19.549,
+   1.4,
+   -3.577
+  ],
+  "revit": "HLF P2 - PUERTA EMERGENCIA DOBLE"
+ }
+]

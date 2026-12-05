@@ -1,0 +1,16 @@
+{
+  "name": "HLF · Piso 2",
+  "short_name": "HLF Piso 2",
+  "description": "Recorrido 3D del Piso 2 del Hotel La Fontana desde el modelo Revit.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#001428",
+  "theme_color": "#001428",
+  "icons": [
+    {
+      "src": "brand/baco-studio-blanco.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    }
+  ]
+}
