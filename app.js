@@ -88,7 +88,7 @@ const grade = new ShaderPass({
   uniforms: {
     tDiffuse: { value: null },
     uRes: { value: new THREE.Vector2(innerWidth, innerHeight) },
-    uWarm: { value: 0.035 }, uLift: { value: 0.035 }, uGain: { value: 1.06 },
+    uWarm: { value: 0.06 }, uLift: { value: 0.03 }, uGain: { value: 1.04 },
     uContrast: { value: 0.12 }, uSat: { value: 0.92 }, uSharp: { value: 0.0 }, uVig: { value: 0.18 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -273,6 +273,7 @@ try {
 
 const pickables = [];
 const lampMats = new Set();
+const cortinaMats = new Set(); // cortinas screen: la luz del día las atraviesa (translúcidas, se ven luminosas como en los renders)
 const originals = new Map(); // mesh -> {material, uv}
 model.traverse((o) => {
   if (!o.isMesh) return;
@@ -357,6 +358,7 @@ model.traverse((o) => {
     if (/corte[_ ]?luces/i.test(m.name)) { m.color = new THREE.Color(0xd8d4cc); m.map = null; m.emissive = new THREE.Color(0x8a857c); m.emissiveIntensity = 1; m.needsUpdate = true; }
     if ((/luz|led 3000k|bala lampara|lente led|globo opal/i.test(m.name)) && !/corte/i.test(m.name)) { m.emissive = new THREE.Color(0xffd4a0); m.emissiveIntensity = 2; m.userData.isLamp = true; lampMats.add(m); o.castShadow = false; }
     if (/corte[_ ]luces/i.test(m.name)) { o.visible = false; }
+    if (/cortina screen/i.test(m.name)) { m.emissive = new THREE.Color(0xfff4e8); m.emissiveIntensity = 0.85; cortinaMats.add(m); }
     if (/arbol_hojas|leaves/i.test(m.name)) { m.alphaTest = 0.5; m.transparent = false; m.side = THREE.DoubleSide; }
   }
   originals.set(o, { material: o.material, uv: o.geometry.attributes.uv ? o.geometry.attributes.uv.clone() : null });
@@ -1093,10 +1095,22 @@ if (GEMELO) {
   sync();
 }
 
+const LUZ = { bala: 3.2, angulo: 1.2, hemiDia: 0.5, hemiNoche: 0.4, sol: 0.5, exp: 0.78, expNoche: 0.74, led: 6, env: 0.3, altura: 2.38, tira: 1.2, cortina: 0.85 };
+try { const q = new URLSearchParams(location.search).get('luz'); if (q) q.split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k in LUZ) LUZ[k] = +v; }); } catch (e) {}
+const ledPool = []; for (let i = 0; i < 10; i++) { const l = new THREE.PointLight(0xffcf9a, 0, 2.2, 2); scene.add(l); ledPool.push(l); }
+const ledPts = []; // centro y largo de cada tira LED, por elemento Revit
+model.traverse((o) => {
+  if (!o.isMesh || !/led 3000k/i.test(o.material.name || '') || !o.geometry.attributes._element_id) return;
+  o.updateMatrixWorld(true); const pa = o.geometry.attributes.position, ea = o.geometry.attributes._element_id; const bx = new Map(); const v = new THREE.Vector3();
+  for (let i = 0; i < pa.count; i++) { const e = ea.getX(i); let b = bx.get(e); if (!b) bx.set(e, (b = new THREE.Box3())); b.expandByPoint(v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld)); }
+  for (const b of bx.values()) { const sz = b.getSize(new THREE.Vector3()); const c = b.getCenter(new THREE.Vector3()); const len = Math.max(sz.x, sz.y, sz.z);
+    if (len < 0.3) continue; ledPts.push({ p: c, len }); }
+});
 const nightPool = [];
 for (let i = 0; i < 14; i++) {
-  const l = new THREE.PointLight(0xffd6a3, 0, 6, 2); // balas LED 3000K del piso 2
-  l.castShadow = false; scene.add(l); nightPool.push(l);
+  // balas LED 3000K del piso 2: foco empotrado que alumbra hacia abajo (abanicos en muros, cielo raso en penumbra como en los renders)
+  const l = new THREE.SpotLight(0xffc48a, 0, 8, LUZ.angulo, 1.0, 2);
+  l.castShadow = false; scene.add(l, l.target); nightPool.push(l);
 }
 const fixturePts = [...fixtures.ceiling, ...fixtures.lamps].map((p) => new THREE.Vector3(...p));
 const extPts = fixtures.exterior.map((p) => new THREE.Vector3(...p));
@@ -1111,12 +1125,14 @@ function updateNightPool(force) {
     const p = pts[i];
     if (!p) { l.intensity = 0; return; }
     l.position.copy(p); l.position.y = LUZ.altura; // bajo el cielo raso
+    l.target.position.set(p.x, 0, p.z);
     l.intensity = LUZ.bala * (isNight ? 1.25 : 1);
   });
+  // tiras LED (material HLF-LED 3000K de Revit): las más cercanas emiten luz real sobre portales y fosos
+  const ls = ledPts.slice().sort((a, b) => a.p.distanceToSquared(camera.position) - b.p.distanceToSquared(camera.position));
+  ledPool.forEach((l, i) => { const t = ls[i]; if (!t) { l.intensity = 0; return; } l.position.copy(t.p); l.intensity = LUZ.tira * Math.min(2.4, t.len); });
 }
 // Luz del piso 2 (sin hornear), calibrada contra los renders V1: cálida, pareja, cielo raso claro
-const LUZ = { bala: 1.2, hemiDia: 1.3, hemiNoche: 1.0, sol: 1.0, exp: 0.95, expNoche: 0.9, led: 3, env: 0.4, altura: 2.35 };
-try { const q = new URLSearchParams(location.search).get('luz'); if (q) q.split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k in LUZ) LUZ[k] = +v; }); } catch (e) {}
 hemi.color.set(0xfff1df); hemi.groundColor.set(0xcdb397); // rebote cálido del piso de madera: ilumina el cielo raso
 function setEnv(interior) {
   isInterior = interior;
@@ -1141,7 +1157,7 @@ function setEnv(interior) {
     scene.environmentIntensity = interior ? 0.18 : 0.35;
     sun.intensity = 0; hemi.intensity = LUZ.hemiNoche;
     renderer.toneMappingExposure = LUZ.expNoche;
-    lampMats.forEach((m) => (m.emissiveIntensity = LUZ.led * 1.3));
+    lampMats.forEach((m) => (m.emissiveIntensity = LUZ.led * 1.3)); cortinaMats.forEach((m) => (m.emissiveIntensity = 0.04));
     bloom.strength = 0.3;
   } else {
     scene.background = skyTex; scene.backgroundIntensity = 1.0;
@@ -1149,7 +1165,7 @@ function setEnv(interior) {
     scene.environmentIntensity = LUZ.env;
     sun.intensity = LUZ.sol; hemi.intensity = LUZ.hemiDia;
     renderer.toneMappingExposure = LUZ.exp;
-    lampMats.forEach((m) => (m.emissiveIntensity = LUZ.led));
+    lampMats.forEach((m) => (m.emissiveIntensity = LUZ.led)); cortinaMats.forEach((m) => (m.emissiveIntensity = LUZ.cortina));
     bloom.strength = 0.25;
   }
   updateNightPool(true);
