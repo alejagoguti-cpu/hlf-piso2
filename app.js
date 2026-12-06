@@ -984,7 +984,7 @@ function passThrough() {
     if (hx.distance > 14) break;
     // un panel es delgado si la siguiente superficie esta a menos de 12 cm (su otra cara)
     const next = hits[i + 1];
-    const thin = /vidrio|glass/i.test(hx.object.material.name) || (next && next.distance - hx.distance < 0.12);
+    const thin = /vidrio|glass/i.test(hx.object.material.name) || esPuerta(hx) || (next && next.distance - hx.distance < 0.12);
     if (!thin) {
       // muro grueso: caminar hasta 60 cm antes del muro, sobre el piso
       const p = hx.point.clone().addScaledVector(hoverRay.ray.direction, -0.6);
@@ -997,6 +997,27 @@ function passThrough() {
   const d = hoverRay.ray.direction.clone(); d.y = 0; d.normalize();
   const p = camera.position.clone().addScaledVector(d, 2.5); p.y = camera.position.y - EYE;
   return p;
+}
+
+// ---------- COLISIONES al caminar: muros y muebles detienen; puertas (categoría Puertas del BIM) se atraviesan ----------
+let BIMCAT = null; fetch('data/bim.json').then((r) => r.json()).then((j) => { BIMCAT = {}; for (const k in j) BIMCAT[k] = j[k].cat; }).catch(() => {});
+const colRay = new THREE.Raycaster(); const RADIO = 0.3;
+function esPuerta(h) { const ea = h.object.geometry.attributes._element_id; if (!ea || !BIMCAT || !h.face) return false; return BIMCAT[String(ea.getX(h.face.a))] === 'Puertas'; }
+function bloqueo(o, dir, lejos) {
+  colRay.set(o, dir); colRay.far = lejos;
+  for (const h of colRay.intersectObjects(pickables, false)) { if (!h.object.visible || h.object.userData.espejo) continue; if (esPuerta(h)) continue; return h; }
+  return null;
+}
+function colisionar(p0, p) {
+  const mv = p.clone().sub(p0); mv.y = 0; const L = mv.length(); if (L < 1e-5) return;
+  const piso = p0.y - EYE; let res = p0.clone();
+  // se prueba el movimiento completo y luego cada eje por separado (deslizar sobre el muro)
+  for (const m of [mv, new THREE.Vector3(mv.x, 0, 0), new THREE.Vector3(0, 0, mv.z)]) {
+    const l = m.length(); if (l < 1e-5) continue; const d = m.clone().normalize(); let ok = true;
+    for (const hh of [0.45, 1.0, EYE - 0.1]) { const o = new THREE.Vector3(p0.x, piso + hh, p0.z); if (bloqueo(o, d, l + RADIO)) { ok = false; break; } }
+    if (ok) { res = p0.clone().add(m); break; }
+  }
+  p.x = res.x; p.z = res.z;
 }
 function walkTo(p) {
   const to = new THREE.Vector3(p.x, p.y + EYE, p.z);
@@ -1193,7 +1214,7 @@ views.forEach((v, k) => {
 $('prev').onclick = () => { setMode('tour'); go(cur - 1); };
 $('next').onclick = () => { setMode('tour'); go(cur + 1); };
 const qs = new URLSearchParams(location.search);
-if (qs.has("debug")) window.__dbg = { scene, camera, THREE, bloom, composer, renderer };
+if (qs.has("debug")) window.__dbg = { scene, camera, THREE, bloom, composer, renderer, setMode: (m) => setMode(m), keys, setYaw: (y) => { yaw = yawT = y; pitch = pitchT = 0; } };
 go(Math.max(0, (+qs.get('v') || 1) - 1), true);
 if (qs.has('noche')) setNight(true);
 window.LUZ = LUZ; window.setEnvP2 = () => setEnv(isInterior);
@@ -1540,6 +1561,7 @@ renderer.setAnimationLoop(() => {
   }
   if (mode === 'walk') {
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4 : 1.6) * dt;
+    const p0 = camera.position.clone();
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(Math.cos(yaw), 0, -Math.sin(yaw));
     if (keys.has('KeyW') || keys.has('ArrowUp')) camera.position.addScaledVector(fwd, sp);
     if (keys.has('KeyS') || keys.has('ArrowDown')) camera.position.addScaledVector(fwd, -sp);
@@ -1550,6 +1572,7 @@ renderer.setAnimationLoop(() => {
       camera.position.addScaledVector(fwd, -joystickMove.y * jsp);
       camera.position.addScaledVector(right, joystickMove.x * jsp);
     }
+    colisionar(p0, camera.position);
     updateEnvByPosition(camera.position);
   }
   updateNightPool(false);
