@@ -61,7 +61,8 @@
    1.4,
    -6.713
   ],
-  "revit": "HLF P2 - 220 PERSP 1 VENTANA-ENTRADA"
+  "revit": "HLF P2 - 220 PERSP 1 VENTANA-ENTRADA",
+  "fov": 68
  },
  {
   "name": "Hab. 220 · Entrada-ventana",
@@ -77,7 +78,8 @@
    1.4,
    -3.6
   ],
-  "revit": "HLF P2 - 220 PERSP 2 ENTRADA-VENTANA"
+  "revit": "HLF P2 - 220 PERSP 2 ENTRADA-VENTANA",
+  "fov": 68
  },
  {
   "name": "Hab. 220 · Tv-cabecero",
@@ -93,7 +95,8 @@
    1.4,
    -3.559
   ],
-  "revit": "HLF P2 - 220 PERSP 3 TV-CABECERO"
+  "revit": "HLF P2 - 220 PERSP 3 TV-CABECERO",
+  "fov": 68
  },
  {
   "name": "Hab. 220 · Cabecero-tv",
@@ -109,7 +112,8 @@
    1.4,
    -7.883
   ],
-  "revit": "HLF P2 - 220 PERSP 4 CABECERO-TV"
+  "revit": "HLF P2 - 220 PERSP 4 CABECERO-TV",
+  "fov": 68
  },
  {
   "name": "Puerta Emergencia Sencilla 219",

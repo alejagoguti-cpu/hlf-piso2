@@ -1017,6 +1017,7 @@ function go(i, instant = false) {
   cur = (i + views.length) % views.length;
   const v = views[cur];
   const pos = new THREE.Vector3(...v.pos), tgt = new THREE.Vector3(...v.target);
+  camera.fov = v.fov || 56; camera.updateProjectionMatrix(); // lente de cada vista (habitaciones: gran angular como los renders)
   const a = lookAngles(pos, tgt);
   if (instant) { camera.position.copy(pos); yaw = yawT = a.yaw; pitch = pitchT = a.pitch; }
   else tween = { t: 0, from: camera.position.clone(), to: pos, y0: yaw, y1: shortest(yaw, a.yaw), p0: pitch, p1: a.pitch };
@@ -1095,7 +1096,7 @@ if (GEMELO) {
   sync();
 }
 
-const LUZ = { bala: 3.2, angulo: 1.2, hemiDia: 0.5, hemiNoche: 0.4, sol: 0.5, exp: 0.78, expNoche: 0.74, led: 6, env: 0.3, altura: 2.38, tira: 1.2, cortina: 0.85 };
+const LUZ = { bala: 2.0, angulo: 1.25, hemiDia: 0.62, hemiNoche: 0.4, sol: 0.5, exp: 0.78, expNoche: 0.74, led: 10, env: 0.3, altura: 2.38, tira: 2.2, cortina: 0.85 };
 try { const q = new URLSearchParams(location.search).get('luz'); if (q) q.split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k in LUZ) LUZ[k] = +v; }); } catch (e) {}
 const ledPool = []; for (let i = 0; i < 10; i++) { const l = new THREE.PointLight(0xffcf9a, 0, 2.2, 2); scene.add(l); ledPool.push(l); }
 const ledPts = []; // centro y largo de cada tira LED, por elemento Revit
