@@ -219,7 +219,9 @@ try {
     if (!BAKED.meshes.length) BAKED = null;
   }
 } catch (e) { console.warn('Sin luz horneada', e); BAKED = null; }
+const TELA_CAMA = /tendido|jacquard|plain natural|almohad|cojin|cojín|duvet|sabana|sábana|pillow/i; // telas de cama: luz en tiempo real (pliegues), su horneado no sirve
 function bakeify(m) {
+  if (BAKED && TELA_CAMA.test(m.name)) { m.vertexColors = false; m.needsUpdate = true; return m; }
   if (!BAKED || m.userData.baked || /vidrio|glass/i.test(m.name)) return m;
   m.userData.baked = true;
   m.vertexColors = true;
@@ -233,10 +235,10 @@ function bakeify(m) {
   };
   const nubes = /sobre[_ ]?las[_ ]?nubes/i.test(m.name); // pintura del cielo raso: luz pareja (sin triángulos oscuros alrededor de los huecos)
   const ladrillo = /brick|ladrillo/i.test(m.name) && !/sin[_ ]?traba/i.test(m.name); // su horneado salió negro (caras duplicadas se taparon): luz pareja
-  const tela = /plain_green_texture_2271437/i.test(m.name); // poltronas: horneado en triángulos (caras dobles) → luz pareja
-  const soft = /sin[_ ]?traba|stripe/i.test(m.name) ? 0.55 : ladrillo ? 0.3 : tela ? 0.85 : nubes ? 0.35 : 0.0;
+  const tela = /plain_green_texture_2271437|tendido|jacquard|plain natural|almohad|cojin|cojín|duvet|sabana|sábana|pillow/i.test(m.name); // telas de cama: caras dobles soldadas → su horneado no sirve: luz pareja
+  const soft = /sin[_ ]?traba|stripe/i.test(m.name) ? 0.55 : ladrillo ? 0.3 : tela ? 0.9 : nubes ? 0.2 : 0.18; // relleno suave: nada queda negro
   const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { prev(sh, r); if (nubes) sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y)', 'smoothstep(0.15, 0.45, abs(inverseTransformDirection(normal, viewMatrix).y))'); sh.fragmentShader = sh.fragmentShader.replace('pow(vColor.rgb, vec3(2.2))', 'mix(pow(vColor.rgb, vec3(2.2)), vec3(dot(pow(vColor.rgb, vec3(2.2)), vec3(0.333))) * 0.0 + vec3(' + (tela ? '0.15' : '0.32') + '), ' + soft.toFixed(2) + ')'); };
+  m.onBeforeCompile = (sh, r) => { prev(sh, r); if (nubes) sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y)', 'smoothstep(0.15, 0.45, abs(inverseTransformDirection(normal, viewMatrix).y))'); sh.fragmentShader = sh.fragmentShader.replace('pow(vColor.rgb, vec3(2.2))', 'mix(pow(vColor.rgb, vec3(2.2)), vec3(dot(pow(vColor.rgb, vec3(2.2)), vec3(0.333))) * 0.0 + vec3(' + (tela ? '0.62' : '0.32') + '), ' + soft.toFixed(2) + ')'); };
   m.customProgramCacheKey = () => 'baked' + soft + nubes;
   m.needsUpdate = true;
   BAKED.mats.add(m);
@@ -246,11 +248,11 @@ if (BAKED) for (const o of BAKED.meshes) {
   if (Array.isArray(o.material)) o.material.forEach(bakeify); else bakeify(o.material);
 }
 function applyBake(night) {
-  ceilU.value = night ? 0.7 : 1.0;
+  ceilU.value = 0; // piso 2: el cielo raso ya viene horneado
   solTerraza.sol.value = night ? 0 : 0.75; solTerraza.amb.value = night ? 0.06 : 0.38;
   if (!BAKED) return;
   // de día el sol por los ventanales lavaba el piso: tono más contenido, como el diseño oscuro del SketchUp
-  bakeK.value = (night ? 1.6 : 2.6) / (night ? (BAKED.meta.night || BAKED.meta.day) : BAKED.meta.day);
+  bakeK.value = (night ? 1.25 : 1.6) / (night ? (BAKED.meta.night || BAKED.meta.day) : BAKED.meta.day);
   for (const o of BAKED.meshes) o.geometry.setAttribute('color', night && o.userData.bakeNight ? o.userData.bakeNight : o.userData.bakeDay);
 }
 
@@ -1139,7 +1141,6 @@ const fixturePts = [...fixtures.ceiling, ...fixtures.lamps].map((p) => new THREE
 const extPts = fixtures.exterior.map((p) => new THREE.Vector3(...p));
 let lastPoolPos = new THREE.Vector3(1e9, 0, 0);
 function updateNightPool(force) {
-  if (BAKED) return;
   // piso 2: las balas están prendidas de día y de noche (como en los renders)
   if (!force && lastPoolPos.distanceTo(camera.position) < 1.2) return;
   lastPoolPos.copy(camera.position);
@@ -1162,7 +1163,7 @@ function setEnv(interior) {
   if (BAKED) {
     // la luz difusa (directa + rebotes + sombras) viene horneada; el entorno solo aporta reflejos
     applyBake(isNight);
-    sun.intensity = 0; hemi.intensity = 0;
+    sun.intensity = 0; hemi.intensity = LUZ.hemiDia * 0.7; // la luz horneada no usa hemi/balas (solo telas de cama y brillos)
     scene.background = isNight ? (nightTex || skyTex) : skyTex;
     scene.backgroundIntensity = isNight ? 0.5 : 1.0;
     scene.environment = interior ? envInterior : (isNight ? (envNight || envSky) : envSky);
