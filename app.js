@@ -20,7 +20,7 @@ const EYE = 1.6;
 const MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('movil');
 const PERF = MOBILE
   ? { dpr: Math.min(window.devicePixelRatio || 1, 1.35), shadow: 512, ao: false, bloom: false, detail: false, pool: 4, aniso: 2 }
-  : { dpr: Math.min(window.devicePixelRatio || 1, 1.5), shadow: 2048, ao: true, bloom: true, detail: false, pool: 14, aniso: 16 };
+  : { dpr: Math.min(window.devicePixelRatio || 1, 1.5), shadow: 2048, ao: false, bloom: true, detail: false, pool: 14, aniso: 16 };
 if (new URLSearchParams(location.search).has('gemelo')) { PERF.ao = !MOBILE; PERF.shadow = 256; PERF.dpr = Math.min(PERF.dpr, 1.25); PERF.aniso = Math.min(PERF.aniso, 8); }
 
 /* ---------- renderer ---------- */
@@ -358,6 +358,7 @@ model.traverse((o) => {
     if (/corte[_ ]?luces/i.test(m.name)) { m.color = new THREE.Color(0xd8d4cc); m.map = null; m.emissive = new THREE.Color(0x8a857c); m.emissiveIntensity = 1; m.needsUpdate = true; }
     if ((/luz|led 3000k|bala lampara|lente led|globo opal/i.test(m.name)) && !/corte/i.test(m.name)) { m.emissive = new THREE.Color(0xffd4a0); m.emissiveIntensity = 2; m.userData.isLamp = true; lampMats.add(m); o.castShadow = false; }
     if (/corte[_ ]luces/i.test(m.name)) { o.visible = false; }
+    if (m.map && /madera|nogal|roble|tejido|papel|alfombra|tapete|piedra|marmol|mármol|grasscloth|cuero|tela|fabric|leather|wood|carpet|enchape|piso/i.test(m.name)) { m.bumpMap = m.map; m.bumpScale = /alfombra|tapete|tejido|papel|tela|fabric|carpet/i.test(m.name) ? 2.2 : 1.2; m.roughness = Math.max(m.roughness, /marmol|mármol|piedra/i.test(m.name) ? 0.25 : 0.55); m.needsUpdate = true; } // relieve real de la veta / trama (misma textura de la usuaria)
     if (/cortina screen/i.test(m.name)) { m.emissive = new THREE.Color(0xfff4e8); m.emissiveIntensity = 0.85; cortinaMats.add(m); }
     if (/arbol_hojas|leaves/i.test(m.name)) { m.alphaTest = 0.5; m.transparent = false; m.side = THREE.DoubleSide; }
   }
@@ -390,7 +391,7 @@ model.traverse((o) => {
       const w = u1 - u0, h = y1 - y0; if (w < 0.05 || h < 0.05) continue;
       let dmin = 1e9; for (const p of G.pts) dmin = Math.min(dmin, p.dot(n));
       for (const [sgn, dd] of [[1, d], [-1, dmin]]) { // ambas caras del vidrio (la trasera queda dentro del muro)
-        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 768, textureHeight: Math.round(768 * h / w), color: 0xc9c9c4, clipBias: 0.003 });
+        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 512, textureHeight: Math.round(512 * h / w), color: 0xc9c9c4, clipBias: 0.003 });
         const nn = n.clone().multiplyScalar(sgn);
         const cen = u.clone().multiplyScalar((u0 + u1) / 2).add(n.clone().multiplyScalar(dd + sgn * 0.002)); cen.y = (y0 + y1) / 2;
         r.position.copy(cen); r.lookAt(r.position.clone().add(nn)); r.userData.espejo = true;
@@ -407,7 +408,7 @@ function updateEspejos() { // solo los 4 espejos más cercanos (< 7 m) se render
   if (performance.now() - espejoT < 250) return; espejoT = performance.now();
   const c = camera.position; espejosR.forEach((r) => (r.userData.d = r.position.distanceTo(c)));
   const orden = espejosR.slice().sort((a, b) => a.userData.d - b.userData.d);
-  orden.forEach((r, i) => (r.visible = i < 8 && r.userData.d < 7));
+  orden.forEach((r, i) => (r.visible = i < 2 && r.userData.d < 3.5)); // solo el espejo más cercano (ambas caras)
 }
 
 // Entorno real: el salón está en la planta baja del ala oeste del Hotel La Fontana, abierto al patio interior.
