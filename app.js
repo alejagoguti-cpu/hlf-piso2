@@ -405,6 +405,37 @@ model.traverse((o) => {
   console.log('Espejos reales:', nEsp / 2);
 }
 const espejosR = []; scene.traverse((o) => { if (o.userData.espejo) espejosR.push(o); });
+
+// ---------- TEXTURAS DE LOS RENDERS V1 (SketchUp 210-HLF-MOCKUP, materiales V-Ray) con su tamaño real ----------
+// rep = tamaño de 1 unidad UV del modelo (escala Revit) / tamaño real de la textura del render
+const MOCK = [
+  // [nombre de material, archivo, ancho m, alto m, escala UV revit u, v, rugosidad, relieve]
+  [/^HLF-PI-01 VINILO MADERA/i, 'm005', 2.0, 2.0, 0.72, 1.8, 0.45, 0.6],
+  [/^HLF-REF NOGAL|melamina sikuani/i, 'm007', 1.31, 2.1, 0.9, 0.9, 0.5, 0.5],
+  [/^sikuani - primadera/i, 'm007', 1.31, 2.1, 1, 1, 0.5, 0.5],
+  [/mob tejido oliva/i, 'm010', 1.0, 1.0, 0.3048, 0.3048, 0.9, 1.4],
+  [/papel tapiz tejido avena|^default wall/i, 'm011', 2.0, 2.0, 0.9, 0.9, 0.85, 1.2],
+  [/tendido/i, 'm016', 1.0, 0.67, 1, 1, 0.95, 0.8],
+  [/jacquard/i, 'm031', 0.35, 0.35, 1, 1, 0.95, 1.0],
+  [/plain natural texture/i, 'm019', 0.7, 0.7, 1, 1, 0.95, 1.2],
+  [/fabric bolt pine/i, 'm030', 0.5, 0.5, 1, 1, 0.95, 1.0],
+  [/leather worn black/i, 'm040', 1.0, 1.0, 1, 1, 0.55, 0.8],
+  [/piso baño rectangulos/i, 'm032', 0.32, 0.33, 1.2, 0.6, 0.18, 0.7],
+  [/porcelanato muro baño|porcelanato santorini/i, 'm033', 1.2, 1.2, 2.4, 2.4, 0.2, 0.3],
+  [/meson marmol gris|mesón marmol|minibar cubierta marmol/i, 'm034', 1.5, 1.0, 0.6, 0.6, 0.1, 0.2],
+];
+{
+  const tl = new THREE.TextureLoader(); const aniso = renderer.capabilities.getMaxAnisotropy(); const cache = new Map(); let n = 0; const vistos = new Set();
+  model.traverse((obj) => {
+    if (!obj.isMesh) return; const m = obj.material; if (!m || vistos.has(m)) return; vistos.add(m);
+    const r = MOCK.find(([re]) => re.test(m.name || '')); if (!r) return;
+    const [, f, W, H, su, sv, rough, bump] = r; const k = f + su + sv;
+    let t = cache.get(k); if (!t) { t = tl.load('tex/mockup/' + f + '.jpg'); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(su / W, sv / H); if (m.map) { t.rotation = m.map.rotation; t.center.copy(m.map.center); } cache.set(k, t); }
+    m.map = t; m.color.set(0xffffff); m.bumpMap = t; m.bumpScale = bump; m.normalMap = null; m.roughnessMap = null; m.roughness = rough; m.metalness = 0;
+    m.userData.mock = true; m.needsUpdate = true; n++;
+  });
+  console.log('Texturas de los renders aplicadas a', n, 'materiales');
+}
 // ---------- PBR REAL: sets de la usuaria (_tex/pbr: color + normal + rugosidad) por material ----------
 const PBR = [
   [/tendido|jacquard/i, 'cama_blanca', { rep: 1.6, soloRelieve: true, ns: 0.45 }],
@@ -428,7 +459,7 @@ const PBR = [
     if (ref) { t.repeat.copy(ref.repeat); t.offset.copy(ref.offset); t.center.copy(ref.center); t.rotation = ref.rotation; } if (o.rot) { t.center.set(0.5, 0.5); t.rotation += o.rot; } if (o.rep) t.repeat.multiplyScalar(o.rep); cache.set(k, t); return t; };
   let n = 0; const vistos = new Set();
   model.traverse((obj) => {
-    if (!obj.isMesh) return; const m = obj.material; if (!m || vistos.has(m)) return; vistos.add(m);
+    if (!obj.isMesh) return; const m = obj.material; if (!m || vistos.has(m) || m.userData.mock) return; vistos.add(m);
     const r = PBR.find(([re]) => re.test(m.name || '')); if (!r) return; const [, set, o] = r; const ref = m.map;
     if (!o.soloRelieve) { m.map = tex(set, true, ref, o); m.color.set(0xffffff); }
     m.normalMap = tex(set + '_n', false, ref, o); m.normalScale.set(o.ns || 1, o.ns || 1); m.roughnessMap = tex(set + '_r', false, ref, o); m.roughness = 1; m.bumpMap = null;
@@ -442,6 +473,7 @@ model.traverse((obj) => { if (!obj.isMesh) return; const m = obj.material; if (!
   else if (/cromo|chrome|inox|polished|brillante/i.test(nm)) { m.metalness = 1; m.roughness = 0.08; m.envMapIntensity = 1.3; }
   else if (/laton|latón|brass|dorado|bronce|gold/i.test(nm)) { m.metalness = 1; m.roughness = Math.min(m.roughness, 0.3); }
   else if (/nogal|roble|sikuani|melamina/i.test(nm)) { m.envMapIntensity = 0.9; }
+  else if (/alfombra|tapete|carpet/i.test(nm)) { m.roughness = 1; m.metalness = 0; m.envMapIntensity = 0.05; m.roughnessMap = null; if (m.map) { m.bumpMap = m.map; m.bumpScale = 3.5; m.normalMap = null; } } // alfombra: fibra mate, sin brillo
 });
 
 // ---------- SONDA DE REFLEXIÓN: los reflejos vienen de la habitación donde está la cámara ----------

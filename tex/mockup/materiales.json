@@ -1,0 +1,658 @@
+[
+  {
+    "i": 0,
+    "name": "Glass Window Neutral",
+    "color": [
+      0,
+      0,
+      0
+    ],
+    "alpha": 0.12470588088035583
+  },
+  {
+    "i": 1,
+    "name": "Pintura Blanca",
+    "color": [
+      239,
+      239,
+      239
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 2,
+    "name": "Cortinas",
+    "color": [
+      211,
+      210,
+      205
+    ],
+    "alpha": 0.5455000042915344,
+    "tex": "m002.jpg",
+    "file": "G:\\Mi unidad\\DOS PUNTOS TALLER\\ADMINISTRATIVO\\RECURSOS\\MATERIALES VRAY\\Textiles\\maps\\Cortina .jpg",
+    "w_m": 0.254,
+    "h_m": 0.254,
+    "px": [
+      1000,
+      1000
+    ]
+  },
+  {
+    "i": 3,
+    "name": "Velvet_03_Blue_6cm",
+    "color": [
+      177,
+      169,
+      165
+    ],
+    "alpha": 1.0,
+    "tex": "m003.jpg",
+    "file": "Texture.jpg",
+    "w_m": 0.0600000324,
+    "h_m": 0.0600000324,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 4,
+    "name": "Pintura Sobre las nubes",
+    "color": [
+      206,
+      197,
+      192
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 5,
+    "name": "Flooring Parquet Parallel E01 120cm",
+    "color": [
+      119,
+      88,
+      63
+    ],
+    "alpha": 1.0,
+    "tex": "m005.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20251209-36636-5k70ib/e7301685_Diff_4k_srgb.jpg",
+    "w_m": 2.0,
+    "h_m": 2.0,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 6,
+    "name": "Fondo ciudad",
+    "color": [
+      130,
+      118,
+      119
+    ],
+    "alpha": 1.0,
+    "tex": "m006.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\aislar-fachada-ladrillo.jpg",
+    "w_m": 10.0,
+    "h_m": 6.6640625,
+    "px": [
+      1280,
+      853
+    ]
+  },
+  {
+    "i": 7,
+    "name": "Sikuani - Primadera",
+    "color": [
+      93,
+      74,
+      54
+    ],
+    "alpha": 1.0,
+    "tex": "m007.jpg",
+    "file": "Texture.jpg",
+    "w_m": 1.3125,
+    "h_m": 2.1,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 8,
+    "name": "Iron_Blurry_Negro",
+    "color": [
+      28,
+      28,
+      28
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 9,
+    "name": "Glass_black",
+    "color": [
+      16,
+      16,
+      16
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 10,
+    "name": "Papel Colgadua Tessera",
+    "color": [
+      121,
+      114,
+      90
+    ],
+    "alpha": 1.0,
+    "tex": "m010.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\tessera-107127-highres.jpg",
+    "w_m": 1.0,
+    "h_m": 1.0,
+    "px": [
+      1772,
+      1772
+    ]
+  },
+  {
+    "i": 11,
+    "name": "Papel Colgadua Lismore",
+    "color": [
+      171,
+      155,
+      140
+    ],
+    "alpha": 1.0,
+    "tex": "m011.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\lismore-109728-highres.jpg",
+    "w_m": 2.0,
+    "h_m": 2.0,
+    "px": [
+      1772,
+      1772
+    ]
+  },
+  {
+    "i": 12,
+    "name": "Aluminum Polished",
+    "color": [
+      244,
+      245,
+      246
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 13,
+    "name": "Aluminum_Anodized_Clear",
+    "color": [
+      229,
+      229,
+      223
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 14,
+    "name": "Luz",
+    "color": [
+      255,
+      214,
+      165
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 15,
+    "name": "Corte Luces",
+    "color": [
+      255,
+      255,
+      255
+    ],
+    "alpha": 0.0
+  },
+  {
+    "i": 16,
+    "name": "2PT_TENDIDO BLANCO1",
+    "color": [
+      232,
+      232,
+      233
+    ],
+    "alpha": 1.0,
+    "tex": "m016.jpg",
+    "file": "G:\\Mi unidad\\DOS PUNTOS TALLER\\PROYECTOS\\007-APTO ARRUBLA ARANGO\\MODELO 3D\\TEXTURAS\\TENDIDO BLANCO.jpg",
+    "w_m": 1.0,
+    "h_m": 0.6661341853035143,
+    "px": [
+      626,
+      417
+    ]
+  },
+  {
+    "i": 17,
+    "name": "Madera Negra - Carpintería",
+    "color": [
+      26,
+      26,
+      26
+    ],
+    "alpha": 1.0,
+    "tex": "m017.jpg",
+    "file": "Texture.jpg",
+    "w_m": 1.0,
+    "h_m": 1.0,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 18,
+    "name": "Veneer_D02_120cm",
+    "color": [
+      52,
+      49,
+      44
+    ],
+    "alpha": 1.0,
+    "tex": "m018.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20240729-26028-1vna4mo/Laminate_D02_Diff_hires_srgb.jpg",
+    "w_m": 2.0,
+    "h_m": 2.0,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 19,
+    "name": "Plain Natural Texture 26193580 28cm",
+    "color": [
+      146,
+      132,
+      122
+    ],
+    "alpha": 1.0,
+    "tex": "m019.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\Large.jpg",
+    "w_m": 0.7,
+    "h_m": 0.7,
+    "px": [
+      1600,
+      1600
+    ]
+  },
+  {
+    "i": 20,
+    "name": "Plastic_Simple_Blurry_Black1",
+    "color": [
+      38,
+      38,
+      38
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 21,
+    "name": "MARTILLADO",
+    "color": [
+      61,
+      48,
+      34
+    ],
+    "alpha": 1.0,
+    "tex": "m021.jpg",
+    "file": "Texture.jpg",
+    "w_m": 0.6067961165048543,
+    "h_m": 1.0,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 22,
+    "name": "Corten",
+    "color": [
+      112,
+      73,
+      45
+    ],
+    "alpha": 1.0,
+    "tex": "m022.tif",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2023\\252 - HOTEL HILTON MEDELLIN\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\TCom_Rust_Plain_1K_albedo.tif",
+    "w_m": 0.254,
+    "h_m": 0.254,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 23,
+    "name": "Neolith Amazonico",
+    "color": [
+      94,
+      94,
+      89
+    ],
+    "alpha": 1.0,
+    "tex": "m023.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\Amazonico.jpg",
+    "w_m": 1.0,
+    "h_m": 1.4592,
+    "px": [
+      1250,
+      1824
+    ]
+  },
+  {
+    "i": 24,
+    "name": "Plastic_Simple_Shiny_Black",
+    "color": [
+      20,
+      20,
+      20
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 25,
+    "name": "Iron_Blurry_5cm#1",
+    "color": [
+      201,
+      199,
+      188
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 26,
+    "name": "Carpet A02 100cm",
+    "color": [
+      208,
+      192,
+      174
+    ],
+    "alpha": 1.0,
+    "tex": "m026.png",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\Gemini_Generated_Image_o511ifo511ifo511.png",
+    "w_m": 2.6,
+    "h_m": 3.482142857142857,
+    "px": [
+      896,
+      1200
+    ]
+  },
+  {
+    "i": 27,
+    "name": "Leather Worn Brown 100cm",
+    "color": [
+      103,
+      83,
+      74
+    ],
+    "alpha": 1.0,
+    "tex": "m027.jpg",
+    "file": "Texture.jpg",
+    "w_m": 1.00000054,
+    "h_m": 1.00000054,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 28,
+    "name": "Gold Blurry",
+    "color": [
+      250,
+      230,
+      171
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 29,
+    "name": "Aluminum_Anodized_DarkGray",
+    "color": [
+      126,
+      120,
+      113
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 30,
+    "name": "Fabric Bolt Pine",
+    "color": [
+      81,
+      74,
+      47
+    ],
+    "alpha": 1.0,
+    "tex": "m030.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\Large_sRVpVcl.jpg",
+    "w_m": 0.5,
+    "h_m": 0.5,
+    "px": [
+      1240,
+      1240
+    ]
+  },
+  {
+    "i": 31,
+    "name": "Plain Grey Jacquard 2882279 24cm",
+    "color": [
+      140,
+      134,
+      124
+    ],
+    "alpha": 1.0,
+    "tex": "m031.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20251209-36636-3iho7e/7637787a_Diff_4k_srgb.jpg",
+    "w_m": 0.35,
+    "h_m": 0.35,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 32,
+    "name": "Piso Tile Baño",
+    "color": [
+      198,
+      196,
+      196
+    ],
+    "alpha": 1.0,
+    "tex": "m032.png",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\enhanced_100213725.png",
+    "w_m": 0.32,
+    "h_m": 0.3269565217391305,
+    "px": [
+      736,
+      752
+    ]
+  },
+  {
+    "i": 33,
+    "name": "Santorini Grey",
+    "color": [
+      184,
+      180,
+      175
+    ],
+    "alpha": 1.0,
+    "tex": "m033.jpg",
+    "file": "Texture.jpg",
+    "w_m": 1.2,
+    "h_m": 1.2,
+    "px": [
+      512,
+      512
+    ]
+  },
+  {
+    "i": 34,
+    "name": "Silver Blue",
+    "color": [
+      113,
+      109,
+      106
+    ],
+    "alpha": 1.0,
+    "tex": "m034.jpg",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\SIlver-Blue-Detalle.jpg",
+    "w_m": 1.4988290398126465,
+    "h_m": 1.0,
+    "px": [
+      1920,
+      1281
+    ]
+  },
+  {
+    "i": 35,
+    "name": "Porcelain White Glossy 001",
+    "color": [
+      229,
+      229,
+      229
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 36,
+    "name": "Aluminium Brushed Distorted 15cm",
+    "color": [
+      244,
+      245,
+      246
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 37,
+    "name": "Negro Corte",
+    "color": [
+      0,
+      0,
+      0
+    ],
+    "alpha": 1.0
+  },
+  {
+    "i": 38,
+    "name": "Carpet A02 100cm#1",
+    "color": [
+      191,
+      166,
+      126
+    ],
+    "alpha": 1.0,
+    "tex": "m038.png",
+    "file": "H:\\Unidades compartidas\\EP PROYECTOS A\\2025\\HOTEL LA FONTANA (IHG)\\03 PROYECTO\\3.8 MODELOS 3D\\TEXTURAS\\Imagen1.png",
+    "w_m": 4.2,
+    "h_m": 2.8,
+    "px": [
+      321,
+      214
+    ]
+  },
+  {
+    "i": 39,
+    "name": "Plain Purple Velvet 3587992 28cm",
+    "color": [
+      33,
+      4,
+      6
+    ],
+    "alpha": 1.0,
+    "tex": "m039.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20251209-36636-6d7lu5/ca0e82e_Diff_4k_srgb.jpg",
+    "w_m": 0.2823001478643608,
+    "h_m": 0.2823001478643608,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 40,
+    "name": "Leather Worn Black 100cm",
+    "color": [
+      46,
+      46,
+      46
+    ],
+    "alpha": 1.0,
+    "tex": "m040.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20251210-31036-gfzepm/300eed79_Diff_4k_srgb.jpg",
+    "w_m": 1.00000054,
+    "h_m": 1.00000054,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 41,
+    "name": "Plain Orange Texture 30193575 28cm",
+    "color": [
+      148,
+      94,
+      76
+    ],
+    "alpha": 1.0,
+    "tex": "m041.jpg",
+    "file": "C:/Users/julia/AppData/Local/Temp/d20251210-31036-kx2pou/afbb9823_Diff_4k_srgb.jpg",
+    "w_m": 0.2824001502071804,
+    "h_m": 0.2824001502071804,
+    "px": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "i": 42,
+    "name": "shiny-grey-metal-seamless-texture-light-steel-chrome-material-hard-smooth-design-surface-256x256 - kopie1",
+    "color": [
+      168,
+      138,
+      86
+    ],
+    "alpha": 1.0,
+    "tex": "m042.jpg",
+    "file": "C:\\Users\\dell\\Documents\\JEE-O\\Texturen\\shiny-grey-metal-seamless-texture-light-steel-chrome-material-hard-smooth-design-surface-256x256 - kopie22.jpg",
+    "w_m": 0.023534918204491117,
+    "h_m": 0.023534918204491124,
+    "px": [
+      256,
+      256
+    ]
+  },
+  {
+    "i": 43,
+    "name": "54f16dbfad5f188d4127e6d63c5cb1",
+    "color": [
+      61,
+      61,
+      61
+    ],
+    "alpha": 1.0,
+    "tex": "m043.png",
+    "file": "C:\\Users\\dell\\Documents\\JEE-O\\Texturen\\54f16dbfad5f188d4127e6d63c5cb162.png",
+    "w_m": 0.0728,
+    "h_m": 0.04095000000000001,
+    "px": [
+      1920,
+      1080
+    ]
+  }
+]
