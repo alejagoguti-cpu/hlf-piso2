@@ -393,18 +393,75 @@ model.traverse((o) => {
       const w = u1 - u0, h = y1 - y0; if (w < 0.05 || h < 0.05) continue;
       let dmin = 1e9; for (const p of G.pts) dmin = Math.min(dmin, p.dot(n));
       for (const [sgn, dd] of [[1, d], [-1, dmin]]) { // ambas caras del vidrio (la trasera queda dentro del muro)
-        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 512, textureHeight: Math.round(512 * h / w), color: 0xc9c9c4, clipBias: 0.003 });
+        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 1024, textureHeight: Math.round(1024 * h / w), color: 0xe9e9e6, clipBias: 0.003 });
         const nn = n.clone().multiplyScalar(sgn);
         const cen = u.clone().multiplyScalar((u0 + u1) / 2).add(n.clone().multiplyScalar(dd + sgn * 0.002)); cen.y = (y0 + y1) / 2;
         r.position.copy(cen); r.lookAt(r.position.clone().add(nn)); r.userData.espejo = true;
         scene.add(r); nEsp++;
       }
     }
-    o.visible = false;
+    o.material.metalness = 1; o.material.roughness = 0.02; o.material.color.set(0xffffff); o.material.map = null; o.material.envMapIntensity = 1.4; o.material.needsUpdate = true; o.userData.noBake = true; // espejos lejanos: reflejan la sonda de la habitación
   }
   console.log('Espejos reales:', nEsp / 2);
 }
 const espejosR = []; scene.traverse((o) => { if (o.userData.espejo) espejosR.push(o); });
+// ---------- PBR REAL: sets de la usuaria (_tex/pbr: color + normal + rugosidad) por material ----------
+const PBR = [
+  [/tendido|jacquard/i, 'cama_blanca', { rep: 1.6, soloRelieve: true, ns: 0.45 }],
+  [/plain natural texture/i, 'boucle_taupe', {}],
+  [/alfombra pasillo|alfombra hall/i, 'alfombra_hall', { soloRelieve: true }],
+  [/nogal [(]|melamina sikuani|sikuani - primadera|cabecero-nogal/i, 'nogal', {}],
+  [/papel tapiz tejido avena/i, 'roble_claro', { rot: Math.PI / 2 }],
+  [/mob tejido oliva/i, 'tejido_oliva', {}],
+  [/mob tejido avena/i, 'tejido_avena', {}],
+  [/tejido terracota/i, 'tejido_terracota', {}],
+  [/cuero|leather/i, 'cuero_cognac', { soloRelieve: true }],
+  [/phantom/i, 'piedra_phantom', {}],
+  [/sobre las nubes/i, 'cielo', { soloRelieve: true }],
+  [/tapete trazo|tapete ta-01/i, 'tapete_lana', {}],
+  [/cortina screen|cortina/i, 'lino_cortina', { soloRelieve: true }],
+  [/default wall/i, 'papel_tessera', { soloRelieve: true }],
+];
+{
+  const tl = new THREE.TextureLoader(); const cache = new Map(); const aniso = renderer.capabilities.getMaxAnisotropy();
+  const tex = (f, srgb, ref, o) => { const k = f + srgb + (o.rot || 0); if (cache.has(k)) return cache.get(k); const t = tl.load('tex/pbr/' + f + '.webp'); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    if (ref) { t.repeat.copy(ref.repeat); t.offset.copy(ref.offset); t.center.copy(ref.center); t.rotation = ref.rotation; } if (o.rot) { t.center.set(0.5, 0.5); t.rotation += o.rot; } if (o.rep) t.repeat.multiplyScalar(o.rep); cache.set(k, t); return t; };
+  let n = 0; const vistos = new Set();
+  model.traverse((obj) => {
+    if (!obj.isMesh) return; const m = obj.material; if (!m || vistos.has(m)) return; vistos.add(m);
+    const r = PBR.find(([re]) => re.test(m.name || '')); if (!r) return; const [, set, o] = r; const ref = m.map;
+    if (!o.soloRelieve) { m.map = tex(set, true, ref, o); m.color.set(0xffffff); }
+    m.normalMap = tex(set + '_n', false, ref, o); m.normalScale.set(o.ns || 1, o.ns || 1); m.roughnessMap = tex(set + '_r', false, ref, o); m.roughness = 1; m.bumpMap = null;
+    m.needsUpdate = true; n++;
+  });
+  console.log('PBR de la usuaria aplicado a', n, 'materiales');
+}
+// acabados con brillo real (laca, piedra pulida, metal) para que la sonda los refleje
+model.traverse((obj) => { if (!obj.isMesh) return; const m = obj.material; if (!m || m.userData.pbrTune) return; m.userData.pbrTune = true; const nm = m.name || '';
+  if (/marmol|mármol|porcelanato|emperador|meson|mesón|piedra sinterizada|porcelana/i.test(nm)) { m.roughness = Math.min(m.roughness, 0.12); m.envMapIntensity = 1.2; }
+  else if (/cromo|chrome|inox|polished|brillante/i.test(nm)) { m.metalness = 1; m.roughness = 0.08; m.envMapIntensity = 1.3; }
+  else if (/laton|latón|brass|dorado|bronce|gold/i.test(nm)) { m.metalness = 1; m.roughness = Math.min(m.roughness, 0.3); }
+  else if (/nogal|roble|sikuani|melamina/i.test(nm)) { m.envMapIntensity = 0.9; }
+});
+
+// ---------- SONDA DE REFLEXIÓN: los reflejos vienen de la habitación donde está la cámara ----------
+const sondaRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+const sondaCam = new THREE.CubeCamera(0.05, 40, sondaRT); scene.add(sondaCam);
+let sondaPos = new THREE.Vector3(1e9, 0, 0), sondaEnv = null, sondaQuieta = 0;
+function updateSonda(dt) {
+  if (camera.position.distanceTo(sondaPos) < 1.2) return;
+  sondaQuieta = (window.__lastCam && window.__lastCam.distanceTo(camera.position) < 0.01) ? sondaQuieta + dt : 0;
+  window.__lastCam = (window.__lastCam || new THREE.Vector3()).copy(camera.position);
+  if (sondaQuieta < 0.35 && sondaEnv) return; // esperar a que la cámara se quede quieta
+  sondaPos.copy(camera.position); sondaCam.position.copy(camera.position);
+  const vis = espejosR.map((r) => r.visible); espejosR.forEach((r) => (r.visible = false));
+  sondaCam.update(renderer, scene);
+  espejosR.forEach((r, i) => (r.visible = vis[i]));
+  const nuevo = pmrem.fromCubemap(sondaRT.texture).texture; if (sondaEnv) sondaEnv.dispose(); sondaEnv = nuevo; window.__sondaEnv = nuevo;
+  if (isInterior) { scene.environment = sondaEnv; scene.environmentIntensity = 1.0; }
+}
+window.updateSonda = updateSonda;
+
 let espejoT = 0;
 function updateEspejos() { // solo los 4 espejos más cercanos (< 7 m) se renderizan: cada uno vuelve a dibujar la escena
   if (performance.now() - espejoT < 250) return; espejoT = performance.now();
@@ -1166,7 +1223,7 @@ function setEnv(interior) {
     sun.intensity = 0; hemi.intensity = LUZ.hemiDia * 0.7; // la luz horneada no usa hemi/balas (solo telas de cama y brillos)
     scene.background = isNight ? (nightTex || skyTex) : skyTex;
     scene.backgroundIntensity = isNight ? 0.5 : 1.0;
-    scene.environment = interior ? envInterior : (isNight ? (envNight || envSky) : envSky);
+    scene.environment = interior ? (window.__sondaEnv || envInterior) : (isNight ? (envNight || envSky) : envSky);
     scene.environmentIntensity = isNight ? 0.12 : (interior ? 0.35 : 0.5);
     renderer.toneMappingExposure = isNight ? 0.5 : 0.9;
     lampMats.forEach((m) => (m.emissiveIntensity = isNight ? 14 : 7)); window.setLuzWeb && window.setLuzWeb(isNight);
@@ -1177,7 +1234,7 @@ function setEnv(interior) {
   }
   if (isNight) {
     scene.background = nightTex || skyTex; scene.backgroundIntensity = 0.6;
-    scene.environment = interior ? envInterior : (envNight || envSky);
+    scene.environment = interior ? (window.__sondaEnv || envInterior) : (envNight || envSky);
     scene.environmentIntensity = interior ? 0.18 : 0.35;
     sun.intensity = 0; hemi.intensity = LUZ.hemiNoche;
     renderer.toneMappingExposure = LUZ.expNoche;
@@ -1185,8 +1242,8 @@ function setEnv(interior) {
     bloom.strength = 0.3;
   } else {
     scene.background = skyTex; scene.backgroundIntensity = 1.0;
-    scene.environment = interior ? envInterior : envSky;
-    scene.environmentIntensity = LUZ.env;
+    scene.environment = interior ? (window.__sondaEnv || envInterior) : envSky;
+    scene.environmentIntensity = interior && window.__sondaEnv ? 1.0 : LUZ.env;
     sun.intensity = LUZ.sol; hemi.intensity = LUZ.hemiDia;
     renderer.toneMappingExposure = LUZ.exp;
     lampMats.forEach((m) => (m.emissiveIntensity = LUZ.led)); cortinaMats.forEach((m) => (m.emissiveIntensity = LUZ.cortina));
@@ -1584,7 +1641,7 @@ renderer.setAnimationLoop(() => {
   windU.value += dt; if (window.genteTick) window.genteTick(dt);
   const useComposer = true; // siempre con etalonaje (filtros tipo render de arquitectura)
   if (useComposer) {
-    updateEspejos(); composer.render();
+    updateEspejos(); updateSonda(dt); composer.render();
   } else {
     renderer.render(scene, camera);
   }
