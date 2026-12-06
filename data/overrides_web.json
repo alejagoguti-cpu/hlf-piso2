@@ -1,0 +1,12 @@
+{
+  "_nota": "Acabados que la usuaria pidió igualar a los renders V1_2026-02-11 (texturas propias de 04_MODELADO/01_Revit/_tex). Solo afectan la web; el modelo Revit no se modifica.",
+  "Default Wall": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_grasscloth.png", "sx": 0.9, "sy": 0.9, "motivo": "muros del pasillo sin acabado en Revit; en renders papel tejido" },
+  "HLF-REF PAPEL TAPIZ TEJIDO AVENA": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_roble_claro_v.png", "sx": 0.9, "sy": 0.9, "motivo": "panel alto del cabecero: roble claro en renders" },
+  "HLF-REF PISO VINILO APARIENCIA MADERA": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8, "motivo": "piso madera cálida de los renders (textura sin estirar)" },
+  "HLF-REF PISO VINILO APARIENCIA MADERA VETA 0": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8 },
+  "HLF-REF PISO VINILO APARIENCIA MADERA VETA 45": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8 },
+  "HLF-REF PISO VINILO APARIENCIA MADERA VETA 46": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8 },
+  "HLF-REF PISO VINILO APARIENCIA MADERA VETA 90": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8 },
+  "HLF-REF PISO VINILO APARIENCIA MADERA VETA 135": { "tex": "C:/Users/aleja/Videos/Hotel/04_MODELADO/01_Revit/_tex/hlf_ref01_madera_v5.png", "sx": 0.72, "sy": 1.8 },
+  "Concrete, Cast-in-Place gray": { "color": [239, 234, 225], "motivo": "losa/vigas a la vista sobre ventana y fosos: en renders cielo blanco cálido" }
+}
