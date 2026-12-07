@@ -203,6 +203,7 @@ const ceilU = { value: 1.0 };
 const telaK = { value: 0.3 }; // luz propia de las poltronas
 const solTerraza = { sol: { value: 0.75 }, amb: { value: 0.38 }, dir: { value: new THREE.Vector3(-0.45, 0.8, 0.4) } }; // terraza: sol y cielo calculados // luz web sobre el cielo raso (sin hornear)
 const bakeK = { value: 1 };
+const HB = (() => { try { const q = new URLSearchParams(location.search).get('hb'); if (q) { const [k, g, f] = q.split(',').map(Number); return { k, g, f }; } } catch (e) {} return { k: 1.45, g: 1.2, f: 0.08 }; })();
 try {
   const meta = await fetch(GEMELO ? 'data/luz_zonas.json' : 'data/luz.json').then((r) => (r.ok ? r.json() : null));
   if (meta) {
@@ -230,15 +231,15 @@ function bakeify(m) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uBakeK;\nuniform float uCeil;')
       .replace('#include <color_fragment>', '')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n  totalEmissiveRadiance += diffuseColor.rgb * pow(vColor.rgb, vec3(2.2)) * uBakeK;\n#endif\n  totalEmissiveRadiance += diffuseColor.rgb * uCeil * smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n  totalEmissiveRadiance += diffuseColor.rgb * pow(vColor.rgb, vec3(2.2 * ' + HB.g.toFixed(3) + ')) * uBakeK;\n#endif\n  totalEmissiveRadiance += diffuseColor.rgb * uCeil * smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y);')
       .replace('vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;', 'vec3 totalDiffuse = vec3(0.0);');
   };
   const nubes = /sobre[_ ]?las[_ ]?nubes/i.test(m.name); // pintura del cielo raso: luz pareja (sin triángulos oscuros alrededor de los huecos)
   const ladrillo = /brick|ladrillo/i.test(m.name) && !/sin[_ ]?traba/i.test(m.name); // su horneado salió negro (caras duplicadas se taparon): luz pareja
   const tela = /plain_green_texture_2271437|tendido|jacquard|plain natural|almohad|cojin|cojín|duvet|sabana|sábana|pillow/i.test(m.name); // telas de cama: caras dobles soldadas → su horneado no sirve: luz pareja
-  const soft = /sin[_ ]?traba|stripe/i.test(m.name) ? 0.55 : ladrillo ? 0.3 : tela ? 0.9 : nubes ? 0.2 : 0.18; // relleno suave: nada queda negro
+  const soft = /sin[_ ]?traba|stripe/i.test(m.name) ? 0.55 : ladrillo ? 0.3 : tela ? 0.9 : nubes ? Math.min(0.2, HB.f) : HB.f; // relleno suave: nada queda negro
   const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { prev(sh, r); if (nubes) sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y)', 'smoothstep(0.15, 0.45, abs(inverseTransformDirection(normal, viewMatrix).y))'); sh.fragmentShader = sh.fragmentShader.replace('pow(vColor.rgb, vec3(2.2))', 'mix(pow(vColor.rgb, vec3(2.2)), vec3(dot(pow(vColor.rgb, vec3(2.2)), vec3(0.333))) * 0.0 + vec3(' + (tela ? '0.62' : '0.32') + '), ' + soft.toFixed(2) + ')'); };
+  m.onBeforeCompile = (sh, r) => { prev(sh, r); if (nubes) sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.4, 0.9, -inverseTransformDirection(normal, viewMatrix).y)', 'smoothstep(0.15, 0.45, abs(inverseTransformDirection(normal, viewMatrix).y))'); sh.fragmentShader = sh.fragmentShader.replace('pow(vColor.rgb, vec3(2.2 * ' + HB.g.toFixed(3) + '))', 'mix(pow(vColor.rgb, vec3(' + (2.2 * HB.g).toFixed(3) + ')), vec3(dot(pow(vColor.rgb, vec3(2.2)), vec3(0.333))) * 0.0 + vec3(' + (tela ? '0.62' : '0.32') + '), ' + soft.toFixed(2) + ')'); };
   m.customProgramCacheKey = () => 'baked' + soft + nubes;
   m.needsUpdate = true;
   BAKED.mats.add(m);
@@ -252,7 +253,7 @@ function applyBake(night) {
   solTerraza.sol.value = night ? 0 : 0.75; solTerraza.amb.value = night ? 0.06 : 0.38;
   if (!BAKED) return;
   // de día el sol por los ventanales lavaba el piso: tono más contenido, como el diseño oscuro del SketchUp
-  bakeK.value = (night ? 1.25 : 1.6) / (night ? (BAKED.meta.night || BAKED.meta.day) : BAKED.meta.day);
+  bakeK.value = (night ? HB.k * 0.8 : HB.k) / (night ? (BAKED.meta.night || BAKED.meta.day) : BAKED.meta.day);
   for (const o of BAKED.meshes) o.geometry.setAttribute('color', night && o.userData.bakeNight ? o.userData.bakeNight : o.userData.bakeDay);
 }
 
@@ -499,9 +500,11 @@ function updateEspejos() { // solo los 4 espejos más cercanos (< 7 m) se render
   if (performance.now() - espejoT < 250) return; espejoT = performance.now();
   const c = camera.position; espejosR.forEach((r) => (r.userData.d = r.position.distanceTo(c)));
   const orden = espejosR.slice().sort((a, b) => a.userData.d - b.userData.d);
-  // espejos que miran a la cámara, a menos de 4,5 m: los 3 más cercanos reflejan en tiempo real
-  let k = 0; const v = new THREE.Vector3();
-  orden.forEach((r) => { const n = v.set(0, 0, 1).applyQuaternion(r.quaternion); const delante = c.clone().sub(r.position).dot(n) > 0.05; const on = delante && r.userData.d < 3.5 && k < 1 && r.geometry.parameters.width > 0.3; if (on) k++; r.visible = on; });
+  // el espejo que se está mirando (frente a la cámara, de cara a ella, < 4 m) refleja en tiempo real
+  const v = new THREE.Vector3(), fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); let mejor = null, ms = 1e9;
+  espejosR.forEach((r) => { r.visible = false; const n = v.set(0, 0, 1).applyQuaternion(r.quaternion); const aC = c.clone().sub(r.position); if (aC.dot(n) < 0.05 || r.userData.d > 4 || r.geometry.parameters.width < 0.3) return;
+    const mira = fwd.dot(aC.clone().negate().normalize()); if (mira < 0.3) return; const sc = r.userData.d / mira; if (sc < ms) { ms = sc; mejor = r; } });
+  if (mejor) mejor.visible = true;
 }
 
 // Entorno real: el salón está en la planta baja del ala oeste del Hotel La Fontana, abierto al patio interior.
