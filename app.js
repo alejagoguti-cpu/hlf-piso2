@@ -66,8 +66,6 @@ scene.add(hemi);
 /* ---------- post ---------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-// limpia píxeles inválidos (NaN/Inf de reflejos o normales nulas) antes del bloom; max/min descartan NaN también en D3D
-composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); c = min(max(c, vec4(0.0)), vec4(64.0)); gl_FragColor = c; }" }));
 let aoPass = null;
 if (PERF.ao) try {
   const { N8AOPass } = await import('https://cdn.jsdelivr.net/npm/n8ao@1.9.4/dist/N8AO.js');
@@ -395,7 +393,7 @@ model.traverse((o) => {
       const w = u1 - u0, h = y1 - y0; if (w < 0.05 || h < 0.05) continue;
       let dmin = 1e9; for (const p of G.pts) dmin = Math.min(dmin, p.dot(n));
       for (const [sgn, dd] of [[1, d], [-1, dmin]]) { // ambas caras del vidrio (la trasera queda dentro del muro)
-        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 1024, textureHeight: Math.round(1024 * h / w), color: 0xe9e9e6, clipBias: 0.003, multisample: 4 }); r.getRenderTarget().texture.type = THREE.HalfFloatType; r.getRenderTarget().texture.colorSpace = THREE.LinearSRGBColorSpace;
+        const r = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 768, textureHeight: Math.round(768 * h / w), color: 0xe9e9e6, clipBias: 0.003, multisample: 0 }); r.material.fragmentShader = r.material.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );', 'vec4 base = texture2DProj( tDiffuse, vUv ); base = min(max(base, vec4(0.0)), vec4(1.0));'); // sin NaN en el reflejo (el bloom los esparce)
         const nn = n.clone().multiplyScalar(sgn);
         const cen = u.clone().multiplyScalar((u0 + u1) / 2).add(n.clone().multiplyScalar(dd + sgn * 0.012)); cen.y = (y0 + y1) / 2;
         r.position.copy(cen); r.lookAt(r.position.clone().add(nn)); r.userData.espejo = true;
@@ -503,7 +501,7 @@ function updateEspejos() { // solo los 4 espejos más cercanos (< 7 m) se render
   const orden = espejosR.slice().sort((a, b) => a.userData.d - b.userData.d);
   // espejos que miran a la cámara, a menos de 4,5 m: los 3 más cercanos reflejan en tiempo real
   let k = 0; const v = new THREE.Vector3();
-  orden.forEach((r) => { const n = v.set(0, 0, 1).applyQuaternion(r.quaternion); const delante = c.clone().sub(r.position).dot(n) > 0.05; const on = delante && r.userData.d < 4.5 && k < 3; if (on) k++; r.visible = on; });
+  orden.forEach((r) => { const n = v.set(0, 0, 1).applyQuaternion(r.quaternion); const delante = c.clone().sub(r.position).dot(n) > 0.05; const on = delante && r.userData.d < 3.5 && k < 1 && r.geometry.parameters.width > 0.3; if (on) k++; r.visible = on; });
 }
 
 // Entorno real: el salón está en la planta baja del ala oeste del Hotel La Fontana, abierto al patio interior.
