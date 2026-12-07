@@ -1689,3 +1689,51 @@ addEventListener('resize', () => {
   renderer.setSize(w, h); composer.setSize(w, h);
   if (aoPass) aoPass.setSize(w, h);
 });
+
+// ---------- MAPA: planta del piso con "estás aquí", número de cada habitación y clic para ir ----------
+(async () => {
+  try {
+    const rooms = (await fetch('data/rooms.json').then((r) => r.json())).filter((r) => /^2\d\d$/.test(r.num));
+    const bb = new THREE.Box3(); model.traverse((o) => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (b.max.y < 4 && b.min.y > -1) bb.union(b); } });
+    const rx = rooms.map((r) => r.p[0]), rz = rooms.map((r) => r.p[2]); const x0 = Math.max(bb.min.x, Math.min(...rx) - 5), x1 = Math.min(bb.max.x, Math.max(...rx) + 5), z0 = Math.max(bb.min.z, Math.min(...rz) - 9), z1 = Math.min(bb.max.z, Math.max(...rz) + 5); // encuadre: habitaciones y pasillo
+    const W = 1024, H = Math.round(W * (z1 - z0) / (x1 - x0));
+    // vista desde arriba, cortada a 1,3 m (como una planta)
+    const cam = new THREE.OrthographicCamera(x0, x1, -z0, -z1, 0.1, 100); cam.position.set(0, 50, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+    const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 }); const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.3);
+    const ocultos = []; scene.traverse((o) => { if (o.userData.espejo && o.visible) { o.visible = false; ocultos.push(o); } });
+    const bg = scene.background; scene.background = new THREE.Color(0x1b2233); renderer.clippingPlanes = [corte];
+    const tm = renderer.toneMapping; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
+    renderer.clippingPlanes = []; scene.background = bg; ocultos.forEach((o) => (o.visible = true));
+    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); rt.dispose();
+    const base = document.createElement('canvas'); base.width = W; base.height = H; const bctx = base.getContext('2d'); const img = bctx.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = ((H - 1 - y) * W + x) * 4, d = (y * W + x) * 4; for (let k = 0; k < 3; k++) img.data[d + k] = Math.min(255, Math.pow(px[s + k] / 255, 1 / 2.2) * 255 * 1.1); img.data[d + 3] = 255; }
+    bctx.putImageData(img, 0, 0);
+    const toMap = (x, z) => [((x - x0) / (x1 - x0)) * W, ((z - z0) / (z1 - z0)) * H];
+    // panel
+    const box = document.createElement('div'); box.id = 'mapa';
+    box.innerHTML = '<div class="mapa-donde" id="mapaDonde">—</div><canvas id="mapaCv"></canvas><button id="mapaTam" title="Agrandar / achicar el mapa">⤢</button>';
+    document.body.appendChild(box);
+    const cv = document.getElementById('mapaCv'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    document.getElementById('mapaTam').onclick = () => box.classList.toggle('grande');
+    const donde = () => { const p = camera.position; let best = null; for (const r of rooms) { const d = Math.hypot(p.x - r.p[0], p.z - r.p[2]); if (!best || d < best.d) best = { d, r }; } return best && best.d < 3.2 ? 'Habitación ' + best.r.num : 'Pasillo'; };
+    let ultimo = '';
+    function dibujar() {
+      ctx.drawImage(base, 0, 0);
+      ctx.font = 'bold 30px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const r of rooms) { const [mx, my] = toMap(r.p[0], r.p[2]); ctx.fillStyle = 'rgba(14,26,48,.78)'; ctx.beginPath(); ctx.roundRect(mx - 36, my - 19, 72, 38, 10); ctx.fill(); ctx.fillStyle = '#e8d3a8'; ctx.fillText(r.num, mx, my + 1); }
+      const p = camera.position; const [mx, my] = toMap(p.x, p.z); const f = new THREE.Vector3(); camera.getWorldDirection(f); const a = Math.atan2(f.z, f.x);
+      const g = ctx.createRadialGradient(mx, my, 4, mx, my, 70); g.addColorStop(0, 'rgba(255,196,110,.65)'); g.addColorStop(1, 'rgba(255,196,110,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(mx, my); ctx.arc(mx, my, 70, a - 0.55, a + 0.55); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff5a3c'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(mx, my, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const t = donde(); if (t !== ultimo) { ultimo = t; document.getElementById('mapaDonde').textContent = 'Estás en: ' + t; }
+    }
+    setInterval(dibujar, 120); dibujar();
+    // clic en el mapa: ir a ese punto (sobre el piso)
+    cv.addEventListener('click', (e) => {
+      const r = cv.getBoundingClientRect(); const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      const x = x0 + u * (x1 - x0), z = z0 + v * (z1 - z0);
+      const rc = new THREE.Raycaster(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(0, -1, 0), 0, 3); const h = rc.intersectObjects(pickables, false).find((h) => h.object.visible);
+      const y = h ? h.point.y : 0.15; setMode('walk'); camera.position.set(x, y + EYE, z); updateEnvByPosition(camera.position);
+    });
+  } catch (e) { console.warn('Mapa no disponible', e); }
+})();
