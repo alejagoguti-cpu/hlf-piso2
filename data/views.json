@@ -160,6 +160,22 @@
   ]
  },
  {
+  "name": "Baño 220",
+  "short": "Baño 220",
+  "interior": true,
+  "fov": 70,
+  "pos": [
+   13.785,
+   1.6,
+   -6.836
+  ],
+  "target": [
+   14.881,
+   1.35,
+   -8.569
+  ]
+ },
+ {
   "name": "Hab. 221",
   "short": "Hab. 221",
   "interior": true,
